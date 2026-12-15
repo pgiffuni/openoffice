@@ -67,6 +67,14 @@ paths in the same file.
 | `GTK_HAS_DEFAULT` (`:3731`, `:3737`) | none (`gtk_widget_set_can_default` 2.18 likewise sets a property, not the HAS_DEFAULT flag) | — | **Keep** |
 | Full-word snapshot/restore (`:3734`, `:3757`) | none (`gtk_widget_get_state_mask` is GTK3) | — | **Keep** |
 
+**Disposition (investigated, see `phase5-sensitive-investigation.md`): keep.**
+Static equivalence holds (final flag/state identical; notify has no
+handlers, queue-draw is skipped for unmapped cache widgets, child
+restating is overridden by the immediately following
+`gtk_widget_set_state`), but the conversion has no benefit while the
+snapshot/restore of the remaining bits must stay, and pixel-level
+verification was not performed. Direct flag manipulation retained.
+
 `GTK_SENSITIVE` nuance: raw flag manipulation is silent;
 `gtk_widget_set_sensitive()` additionally emits `notify::sensitive`,
 queues redraws, and derives state from the parent chain. The cache
