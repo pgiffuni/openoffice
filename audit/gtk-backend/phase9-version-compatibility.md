@@ -133,3 +133,23 @@ it, and previous runtime evidence remains in
 ever resolved by raising the minimum, re-run the configure probe on
 the new floor and the Phase 6/8 runtime spot checks (frame creation,
 native paint, picker) on that version.
+
+## Disposition (closed 2026-12-16)
+
+The four unguarded post-2.4 API groups in §3 are **accepted** without
+fallback work. Policy going forward:
+
+- Effective supported baseline is **GTK+ 2.24.33** (the version the
+  backend is built and runtime-validated against); GTK3/GTK4 remain
+  out of scope.
+- The configure check retains `gtk+-2.0 >= 2.4` for now; the gap
+  between the declared configure minimum and the effective baseline
+  is intentional and recorded here rather than inferred.
+- Post-2.4 APIs available in 2.24.33 are acceptable without
+  compatibility fallbacks; GTK2-deprecated-but-current APIs are
+  retained as the appropriate GTK2 interfaces.
+- Compatibility guards are preserved only where they serve a real
+  runtime requirement (the 2.10/2.14 `gtk_check_version` gates).
+
+Phase 9 closed documentation-only. No retrofit of GTK 2.4
+compatibility is to be undertaken.
