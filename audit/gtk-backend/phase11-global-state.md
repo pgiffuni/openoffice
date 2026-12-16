@@ -86,14 +86,17 @@ avoidable today, which is why no runtime failure is reported. The
 counter's correctness nevertheless depends entirely on caller
 discipline rather than the counter itself.
 
-**Candidate (separate commit, after review):** track per-frame
-float-grab shown state (e.g. `m_bFloatGrabShown` set in Show/Hide),
-increment/decrement only on transitions, and decrement in the
-destructor if still set (with the existing `m_nFloats == 0/1`
-grab-pointer checks factored into one helper). Behavior for
-well-formed Show/Hide sequences is unchanged; the change only closes
-the redundant-show and destroy-while-shown holes. Not implemented in
-this audit phase.
+**Implemented** as `fd89cba4d9`: per-frame `m_bFloatGrabCounted`
+flag (initialized false in both constructors), transition-only
+increment in `Show(true)`, centralized `decFloatGrabCount()` used by
+`Show(false)`, the destructor, and `createNewWindow` teardown.
+Well-formed Show/Hide sequences are unchanged (VCL's
+`Window::Show` visibility guard already prevents redundant calls
+through the public API; the holes were reachable via direct
+`SalFrame::Show` redundancy and the internal recreation path).
+Syntax-checked clean; runtime validation (repeated float show/hide,
+destroy-while-popup-open, focus behavior) deferred to the final
+acceptance pass.
 
 ## 5. Findings summary
 
@@ -108,8 +111,7 @@ flags set-once at init; `SalData` singleton set/cleared symmetrically.
 dispatch, documented); theme-change flag snapshot staleness carried
 from Phase 6.
 
-**CHANGE CANDIDATE:** `m_nFloats` transition balancing (§4) — the only
-concrete improvement found. Everything else is retained as-is.
+**CHANGE CANDIDATE (implemented `fd89cba4d9`):** `m_nFloats` transition balancing (§4). Everything else is retained as-is.
 
 ## 6. Runtime validation plan (deferred to implementation phase)
 
