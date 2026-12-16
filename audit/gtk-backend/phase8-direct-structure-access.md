@@ -127,3 +127,23 @@ radio-group exclusivity, changing the sibling's final active flag
 Final paint states would therefore diverge from the current code even
 though `gtk_paint_*` receives an explicit state. The three direct
 assignments are retained; no Step 2 commit.
+
+## I. Step 3 implementation disposition (2026-12-16)
+
+Step 3 implemented as `ce0983fc53` (standalone commit): all 63
+`widget->style` reads in `salnativewidgets-gtk.cxx` replaced with
+`gtk_widget_get_style(widget)`. Source-level equivalence: the accessor
+returns the identical borrowed `widget->style` pointer; all receivers
+are cache widgets alive until `deInitNWF`, fetched at each use, so no
+lifetime or theme-replacement behavior changes; no `GtkStyle` fields,
+painting order, geometry, or `GtkCombo` child accesses were touched.
+Syntax-checked clean against GTK 2.24.33 headers.
+
+**Rendering acceptance remains pending:** pixel comparison of
+representative controls (button, check, radio, combo, scrollbar,
+toolbar, tab, slider, treeview, progress, menu items) in enabled,
+disabled, focused, pressed, selected, and insensitive states — plus
+an animated theme (Murrine/Clearlooks) if available — has not been
+performed (no runnable build in the audit environment). Any visual
+difference found later is to be investigated separately, not fixed
+inside the conversion commit.
