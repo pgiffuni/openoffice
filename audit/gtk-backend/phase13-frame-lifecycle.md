@@ -106,11 +106,15 @@ changes, fullscreen transitions, and reparenting all funnel through
 in any case (the pixmap was associated with the destroyed X window),
 so freeing in teardown changes no rendering behavior.
 
-**CHANGE CANDIDATE (concrete, narrow):** in the `createNewWindow`
-teardown, before widget destruction, mirror the destructor block:
-detach (`XSetWindowBackgroundPixmap(display, getXWindow(), None)`)
-and `XFreePixmap`, then null the member. One site, no lifetime
-changes for surviving objects. Not implemented in this audit phase.
+**Implemented** as the following standalone commit: the teardown now
+mirrors the destructor block (detach via
+`XSetWindowBackgroundPixmap(display, getXWindow(), None)`,
+`XFreePixmap`, member nulled immediately), inserted after the region
+destroy and before deregistration/widget destruction. Exactly-once:
+after recreation the destructor's guard skips the nulled member;
+repeated recreations free each generation once. No rendering or
+ordering changes (the pixmap's window association dies with the old
+hierarchy either way).
 
 ## 5. Focus, visibility, and IM state across recreation
 
@@ -156,9 +160,7 @@ changes for surviving objects. Not implemented in this audit phase.
   only), noted for completeness.
 
 **CHANGE CANDIDATE:**
-- §4 background-pixmap leak on recreation (one teardown block;
-  no visual change). Recommend as the next small production commit
-  after review, separate from any deduplication.
+- §4 background-pixmap leak on recreation — implemented (see §4).
 
 ## 7. Runtime validation plan (deferred)
 
