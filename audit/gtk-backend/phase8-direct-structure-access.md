@@ -106,3 +106,24 @@ accesses remain.
 3. `->style` reads (63 sites) → paint-output comparison per control.
 Each as its own commit; none combined with threading or lifecycle
 changes. This audit commit changes no production code.
+
+## H. Implementation steps 1–2 disposition (2026-12-16)
+
+Step 1 (XID macros) implemented as `6429049341`: 13 sites converted to
+`gdk_x11_drawable_get_xid()`. Availability at the 2.4 minimum verified
+in upstream `GTK_2_4_0` sources (`gdk/x11/gdkdrawable-x11.c`
+`gdk_x11_drawable_get_xid` present since 2.4.0); no new includes
+needed (`gdkx.h` already pulled in via `gtkdata.hxx`/`gtkframe.hxx`/
+`gtkgdi.hxx` in all touched files). Syntax-checked clean.
+
+Step 2 (toggle `->active` writes) **investigated and rejected**: the
+radio paint code documents the direct assignment as deliberate
+(`salnativewidgets-gtk.cxx:1293-1299`, issue #i59666 — the setter
+produces intermediate animated-theme states). Independently,
+`gtk_toggle_button_set_active()` would (a) overwrite the widget state
+just set by `NWSetWidgetState` with ACTIVE/NORMAL, and (b) enforce
+radio-group exclusivity, changing the sibling's final active flag
+(direct assignment leaves sibling=TRUE when unchecked-by-design).
+Final paint states would therefore diverge from the current code even
+though `gtk_paint_*` receives an explicit state. The three direct
+assignments are retained; no Step 2 commit.
